@@ -181,13 +181,12 @@ class Handler(BaseHTTPRequestHandler):
         static = {
             "/": ("index.html", "text/html"),
             "/index.html": ("index.html", "text/html"),
-            "/articles/critical-thinking.html": ("articles/critical-thinking.html", "text/html"),
             "/style.css": ("style.css", "text/css"),
             "/app.js": ("app.js", "text/javascript"),
         }
         if path in static:
             filename, media = static[path]
-            self.send_bytes((ROOT / "docs" / filename).read_bytes(), media + "; charset=utf-8")
+            self.send_bytes((ROOT / "local_web" / filename).read_bytes(), media + "; charset=utf-8")
             return
         if path == "/api/models":
             try:
