@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="把文章链接变成中英文逐段对照阅读页，保留原文出处。">
+<title>双语阅览室</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">文<span>A</span></span> 双语阅览室</a>
+    <button id="import-button" class="quiet" type="button">打开阅读文件</button>
+    <input id="import-file" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro" id="builder">
+    <h1>把文章读明白。</h1>
+    <p>输入链接，去掉菜单、分享和推荐组件，把正文按原顺序做成中英文逐段对照页。</p>
+
+    <p>首篇阅读 · <a href="./articles/critical-thinking.html">当智能体接手工作，如何保持批判性思考？</a></p>
+    <form id="article-form">
+      <label for="source">文章链接</label>
+      <div class="search-row">
+        <input id="source" type="url" placeholder="https://…" maxlength="4096" autocomplete="off">
+        <button id="generate" class="primary" type="submit">生成阅读页</button>
+      </div>
+      <div class="settings">
+        <div id="provider-panel" hidden><label for="provider">翻译服务</label>
+          <select id="provider"><option value="ollama">本机 Ollama</option><option value="openai">OpenAI API</option></select></div>
+        <div id="openai-panel" class="manual-fields" hidden>
+          <label for="openai-model">模型 ID</label><input id="openai-model" value="gpt-4.1-mini" maxlength="200">
+          <label for="api-key">API Key</label><input type="password" id="api-key" autocomplete="off" maxlength="2048" placeholder="本次填写，或使用服务端环境变量">
+        </div>
+        <div id="model-panel" hidden>
+          <label for="model">本地模型</label>
+          <div class="model-row">
+            <select id="model"><option value="">正在检测…</option></select>
+            <button id="refresh-models" class="quiet" type="button">刷新</button>
+          </div>
+        </div>
+      </div>
+      <details id="manual-panel" hidden>
+        <summary>备用正文</summary>
+        <div class="manual-fields">
+          <p>原站无法提取时，可提供可访问的正文链接，或粘贴你拿到的正文。原链接会保留为出处。</p>
+          <label for="alternate">备用正文链接</label>
+          <input id="alternate" type="url" maxlength="4096" placeholder="https://…">
+          <label for="manual-title">标题（选填）</label>
+          <input id="manual-title" type="text" maxlength="400">
+          <label for="manual-text">粘贴正文（段落之间留空行）</label>
+          <textarea id="manual-text" rows="5" maxlength="180000"></textarea>
+        </div>
+      </details>
+      <p id="service-status" class="hint" aria-live="polite"></p>
+    </form>
+    <div id="job-status" class="job" hidden>
+      <p id="status-text" role="status"></p>
+      <progress id="progress" hidden></progress>
+      <button id="retry" class="quiet" type="button" hidden>重试剩余段落</button>
+    </div>
+  </div>
+
+  <article id="reading" hidden aria-labelledby="article-title">
+    <div class="reading-head">
+      <p id="edition" class="edition"></p>
+      <h2 id="article-title"></h2>
+      <p id="translated-title" class="translated-title"></p>
+      <p id="metadata" class="hint"></p>
+      <p id="source-links" class="source-links"></p>
+    </div>
+    <div class="reading-bar">
+      <div id="views" class="switch" role="group" aria-label="阅读语言">
+        <button type="button" data-view="both" aria-pressed="true">中英对照</button>
+        <button type="button" data-view="en" aria-pressed="false">English</button>
+        <button type="button" data-view="zh" aria-pressed="false">中文</button>
+      </div>
+      <div class="reading-actions">
+        <button id="export-html" class="quiet" type="button" disabled>下载网页</button>
+        <button id="export-json" class="quiet" type="button" disabled>保存阅读文件</button>
+      </div>
+    </div>
+    <div id="passages" class="passages" data-view="both"></div>
+  </article>
+</main>
+</body>
+</html>
